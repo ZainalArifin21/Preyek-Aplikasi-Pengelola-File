@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import filedialog
 from PIL import Image
 import os
+from tkinter import messagebox
 
 gambar_dipilih = []
 
@@ -42,17 +43,60 @@ def baca_ukuran_gambar():
         print("Tinggi asli:", tinggi_asli)
 
 def resize_gambar():
-    lebar = int(input_lebar.get())
-    tinggi = int(input_tinggi.get())
+    #Memeriksa apakah gambar sudah dipilih
+    if not gambar_dipilih:
+        messagebox.showwarning(
+            "Tuan",
+            "Silahkan pilih gambar terlebih dahulu!"
+        )
+        return
+    
+    #Mengambil input lebar dan tinggi
+    try:
+        lebar = int(input_lebar.get())
+        tinggi = int(input_tinggi.get())
 
+    except ValueError:
+        messagebox.showerror(
+            "Pengguna yang terhormat",
+            "Lebar dan tinggi harus berupa angka"
+        )
+        return
+
+    #Memeriksa apakah ukuran yang dimasukkan lebih dari nol
+    if lebar <= 0 or tinggi <= 0:
+        messagebox.showerror(
+            "Pengguna yang terhormat",
+            "Ukuran gambar harus lebih dari nol"
+        )
+        return
+
+    #Membuat folder tujuan
     folder_tujuan = "hasil_resize"
-
     os.makedirs(folder_tujuan, exist_ok=True)
 
+    #Memproses setiap gambar
     for gambar in gambar_dipilih:
         img = Image.open(gambar)
 
-        gambar_baru = img.resize((lebar, tinggi))
+        #Mengambil ukuran asli gambar
+        lebar_asli, tinggi_asli = img.size
+
+        #Menghitung skala berdasarkan ukuran yang dimasukkan
+        skala = min(
+            lebar / lebar_asli,
+            tinggi / tinggi_asli
+        )
+
+        #Menghitung ukuran baru secara proporsional
+        lebar_baru = int(lebar_asli *skala)
+        tinggi_baru = int(tinggi_asli *skala)
+
+        #Mengubah ukuran gambar
+        gambar_baru = img.resize(
+            (lebar_baru, tinggi_baru),
+            Image.Resampling.LANCZOS
+            )
 
         nama_gambar = os.path.basename(gambar)
 
@@ -64,6 +108,11 @@ def resize_gambar():
         gambar_baru.save(lokasi_simpan)
 
         print("Berhasil:", nama_gambar)
+
+    messagebox.showinfo(
+        "Selamat Tuan",
+        "Semua gambar yang dipilih berhasil diubah ukurannya"
+    )
 
 #Membuat jendela utama
 window = tk.Tk()
