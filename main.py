@@ -1,6 +1,21 @@
 import tkinter as tk
+from tkinter import filedialog
+
+gambar_dipilih = []
 
 #Membuat jendela utama
+def pilih_gambar():
+    global gambar_dipilih
+
+    gambar_dipilih = filedialog.askopenfilenames(
+        title="Pilih Gambar",
+        filetypes=[
+            ("File Gambar", "*.png *.jpg *.jpeg *.webp *.bmp")
+        ]
+    )
+
+    print(gambar_dipilih)
+
 window = tk.Tk()
 
 #Mengatur judul aplikasi
@@ -30,7 +45,8 @@ keterangan.pack()
 #Membuat tombol pilih gambar 
 tombol_pilih = tk.Button(
     window,
-    text="Pilih Gambar"
+    text="Pilih Gambar",
+    command=pilih_gambar
 )
 
 tombol_pilih.pack(pady=20)
