@@ -1,5 +1,7 @@
 import tkinter as tk
 from tkinter import filedialog
+from PIL import Image
+import os
 
 gambar_dipilih = []
 
@@ -21,6 +23,47 @@ def pilih_gambar():
         daftar_gambar.insert(tk.END, nama_gambar)
 
     print(gambar_dipilih)
+
+def cek_ukuran():
+    lebar = input_lebar.get()
+    tinggi = input_tinggi.get()
+
+    print("Lebar:", lebar)
+    print("Tinggi:", tinggi)
+
+def baca_ukuran_gambar():
+    for gambar in gambar_dipilih:
+        img = Image.open(gambar)
+
+        lebar_asli, tinggi_asli = img.size
+
+        print("Nama gambar:", gambar.split("/")[-1])
+        print("Lebar asli:", lebar_asli)
+        print("Tinggi asli:", tinggi_asli)
+
+def resize_gambar():
+    lebar = int(input_lebar.get())
+    tinggi = int(input_tinggi.get())
+
+    folder_tujuan = "hasil_resize"
+
+    os.makedirs(folder_tujuan, exist_ok=True)
+
+    for gambar in gambar_dipilih:
+        img = Image.open(gambar)
+
+        gambar_baru = img.resize((lebar, tinggi))
+
+        nama_gambar = os.path.basename(gambar)
+
+        lokasi_simpan = os.path.join(
+            folder_tujuan,
+            nama_gambar
+        )
+
+        gambar_baru.save(lokasi_simpan)
+
+        print("Berhasil:", nama_gambar)
 
 #Membuat jendela utama
 window = tk.Tk()
@@ -75,6 +118,61 @@ daftar_gambar = tk.Listbox(
 )
 
 daftar_gambar.pack(pady=10)
+
+label_lebar = tk.Label(
+    window,
+    text="Lebar Gambar (Width):",
+    font=("Arial", 10)
+)
+
+label_lebar.pack()
+
+input_lebar = tk.Entry(
+    window,
+    width=20
+)
+input_lebar.pack(pady=5)
+
+label_tinggi = tk.Label(
+    window,
+    text="Tinggi Gambar (Heigth):",
+    font=("Arial", 10)
+)
+
+label_tinggi.pack()
+
+input_tinggi = tk.Entry(
+    window,
+    width=20
+)
+
+input_tinggi.pack(pady=5)
+
+tombol_cek = tk.Button(
+    window,
+    text="Cek Ukuran", 
+    command=cek_ukuran
+)
+
+#Menambahkan tombol ukuran
+tombol_cek.pack(pady=10) 
+
+tombol_baca = tk.Button(
+    window,
+    text="Baca Ukuran Gambar",
+    command=baca_ukuran_gambar
+)
+
+tombol_baca.pack(pady=10)
+
+#Menambahkan tombol mengubah ukuran
+tombol_resize = tk.Button(
+    window,
+    text="Ubah Ukuran Gambar",
+    command=resize_gambar
+)
+
+tombol_resize.pack(pady=10)
 
 #Menjalankan aplikasi
 window.mainloop()
